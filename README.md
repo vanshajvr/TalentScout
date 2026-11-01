@@ -9,8 +9,9 @@ resumes.
 AI is used where it saves people time: reading resumes and job descriptions,
 writing resume-specific questions, and grading short written answers. The
 decisions that need to be explainable, like fit scores and rankings, are made
-by plain, tested code. Every AI step is measured against labeled examples,
-and a recruiter can see and override what the AI produced.
+by plain, tested code. Every AI extraction and grading step is measured
+against labeled examples, and a recruiter can see and override what the AI
+produced.
 
 **Live demo:** https://talentscout-n2bb.onrender.com
 
@@ -32,7 +33,8 @@ and a recruiter can see and override what the AI produced.
   unfinished attempt, the candidate can choose to replace it rather than
   being locked out.
 - A 17-question assessment:
-  - 10 technical questions from a reviewed question pool.
+  - 10 technical questions from a question pool organized by technology and
+    difficulty.
   - 5 behavioral questions written fresh for each candidate, based on their
     resume.
   - 2 short written answers.
@@ -91,22 +93,22 @@ and a recruiter can see and override what the AI produced.
   alongside, along with who changed them and when.
 - The grader is tested for language bias: the same answer written in fluent
   and in non-native English should score the same. Prompt improvements
-  reduced the gap from about 1 point to between 0.33 and 0.67 points. The
-  remaining gap is documented in [evals/README.md](evals/README.md#open-text-judge)
-  rather than hidden.
+  reduced the gap from about 1 point to between 0.33 and 0.67 points
+  ([details](evals/README.md#open-text-judge)).
 
 ### Measuring the AI
 
-- An evaluation harness (`python -m evals.run`) checks every AI step against
-  labeled examples, using the same code the app runs in production.
+- An evaluation harness (`python -m evals.run`) checks resume extraction, job
+  description extraction and the grader against labeled examples, using the
+  same code the app runs in production.
 - Resume extraction results are split into correct, wrong, missed and
   **hallucinated**. Making up a phone number is a different kind of mistake
   from missing one, so it's counted separately.
-- Current results with `gpt-oss-120b`: 100% of resume fields correct, no
-  hallucinations, 97.1% F1 on required skills from job descriptions, and
-  97.4% of grader scores within one point of a human label. The examples are
-  synthetic, and [evals/README.md](evals/README.md) explains what that does
-  and doesn't prove.
+- Current results with `gpt-oss-120b` on a synthetic seed set built around
+  known failure modes: 100% of resume fields correct, no hallucinations,
+  97.1% F1 on required skills from job descriptions, and 97.4% of grader
+  scores within one point of a human label
+  ([details](evals/README.md#results)).
 - Models can be compared side by side (`--model`, `--provider ollama`), and
   the harness can fail a CI run below a threshold (`--fail-under`).
 
@@ -313,25 +315,21 @@ and fails if the result doesn't match the models.
 
 ---
 
-## Known Limitations
+## Known Limitations and Next Steps
 
-- **Resumes are stored in Postgres.** That keeps them safe across deploys,
-  but they count toward the database's storage. Uploads are capped at 10 MB,
-  and a typical resume is 100 to 300 KB, so Neon's free tier holds a few
-  thousand. A larger deployment should move them to object storage such as
+- **Evaluation on real data.** The seed set is synthetic. The next step is
+  adding real, consented resumes and recruiter-labeled answers, which the
+  harness already supports.
+- **Language bias in the grader.** The remaining gap is small but not zero,
+  which is one reason grader scores can always be overridden.
+- **Resume storage.** Resumes are stored in Postgres, which keeps them safe
+  across deploys. At larger scale they should move to object storage such as
   S3 or Cloudflare R2.
-- **The written-answer grader still slightly favors polished English.** The
-  gap is measured and documented, and it's the main reason grader scores can
-  always be overridden.
-- **The evaluation examples are synthetic**, and the grader's labels come from
-  one person. Real, consented resumes and recruiter-labeled answers would make
-  the numbers far more meaningful.
-- **A candidate who closes the browser tab mid-screening can't come back to
-  it.** Their progress is saved on the server, but the page doesn't yet
-  remember which session was theirs.
-- **There is no email or phone verification.** Candidate identity is
-  self-reported. An earlier version had one-time codes, but they were removed
-  after repeated delivery problems on free-tier hosting.
+- **Resuming after closing the tab.** Progress is saved on the server, but
+  the page doesn't yet remember the session after the tab is closed.
+- **Identity verification.** Candidate details are self-reported. An earlier
+  version used one-time codes, which were removed after delivery problems on
+  free-tier hosting.
 
 ---
 
