@@ -1,0 +1,15 @@
+{
+  "title": "Applied AI Engineer",
+  "company": "ramp",
+  "description_file": "private_real_ai_32.txt",
+  "source_url": "https://jobs.ashbyhq.com/ramp/d204e136-2749-42de-82b4-88a0dd352090",
+  "collected_on": "2026-12-23",
+  "split": "dev",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

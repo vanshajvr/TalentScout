@@ -1,0 +1,15 @@
+{
+  "title": "Software Engineer - C++",
+  "company": "figma",
+  "description_file": "private_real_swe_06.txt",
+  "source_url": "https://boards.greenhouse.io/figma/jobs/5552530004?gh_jid=5552530004",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

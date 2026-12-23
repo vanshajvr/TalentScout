@@ -6,6 +6,7 @@ number the eval harness reports is wrong with it. No DB, no LLM.
 import glob
 import json
 import os
+from datetime import date
 
 from evals import metrics
 
@@ -82,6 +83,62 @@ def test_jd_case_flags_misplaced_skills():
     assert r["must_have"]["fn"] == 1
 
 
+def test_mentions_skill_handles_spellings_folds_and_short_names():
+    assert metrics.mentions_skill("Experience with NodeJS and k8s", "Node.js")
+    assert metrics.mentions_skill("Experience with node js", "Node.js")
+    assert metrics.mentions_skill("We run on k8s", "Kubernetes")  # alias
+    assert metrics.mentions_skill("Services in FastAPI", "Python")  # the prompt folds FastAPI into Python
+    assert metrics.mentions_skill("Strong Go and C++", "Go") and metrics.mentions_skill("Strong Go and C++", "C++")
+    assert not metrics.mentions_skill("A good fit for going fast", "Go")
+    assert not metrics.mentions_skill("Strong C++", "C")
+    assert not metrics.mentions_skill("Build data pipelines", "Airflow")
+
+
+def test_classify_jd_errors_separates_hallucinations_from_other_mistakes():
+    description = "Required: Python, Airflow, Spark. Nice to have: dbt. We use Snowflake."
+    expected = {"must_have_skills": ["Python", "Airflow", "Spark"], "nice_to_have_skills": ["dbt"]}
+    predicted = {
+        "must_have_skills": ["Python", "Airflow", "dbt", "Snowflake", "Kafka", "React"],
+        "nice_to_have_skills": [],
+    }
+    e = metrics.classify_jd_errors(expected, predicted, description, title="React Data Engineer")
+    assert e["extra"] == {
+        "misplaced": ["must:dbt"],
+        "from_title": ["must:react"],
+        "not_in_text": ["must:kafka"],
+        "in_text_unlabeled": ["must:snowflake"],
+    }
+    assert e["missing"] == {"misplaced": ["nice:dbt"], "over_cap": [], "missed": ["must:spark"]}
+    assert e["predicted_skills"] == 6
+
+
+def test_classify_jd_errors_blames_the_cap_only_for_labels_beyond_it():
+    cap = metrics.JD_PROMPT_SKILL_CAP
+    labels = [f"skill{i}" for i in range(cap + 2)]  # 2 more than the prompt allows
+    full = {"must_have_skills": labels[:cap - 1] + ["other"], "nice_to_have_skills": []}
+    e = metrics.classify_jd_errors({"must_have_skills": labels}, full, " ".join(labels))
+    # 3 labels lost, but only 2 can be put down to the cap
+    assert len(e["missing"]["over_cap"]) == 2 and len(e["missing"]["missed"]) == 1
+
+    short = {"must_have_skills": labels[:3], "nice_to_have_skills": []}
+    e = metrics.classify_jd_errors({"must_have_skills": labels}, short, " ".join(labels))
+    assert e["missing"]["over_cap"] == []  # list wasn't full, so the cap didn't bite
+
+
+def test_jd_aggregate_hallucination_rate_is_over_predicted_skills():
+    case = metrics.score_jd_case(
+        {"must_have_skills": ["Python"], "nice_to_have_skills": [], "min_experience": None},
+        {"must_have_skills": ["Python", "Rust"], "nice_to_have_skills": [], "min_experience": None},
+        description="Python required.",
+    )
+    s = metrics.aggregate_jd([case])
+    assert s["error_kinds"]["hallucination_rate"] == 1 / 2
+    assert s["error_kinds"]["extra"]["not_in_text"] == 1
+    # without the JD text, no classification and no hallucination rate
+    assert "error_kinds" not in metrics.aggregate_jd([metrics.score_jd_case(
+        {"must_have_skills": ["Python"]}, {"must_have_skills": ["Python"]})])
+
+
 def test_dataset_files_are_well_formed():
     root = os.path.join(os.path.dirname(os.path.dirname(__file__)), "evals", "datasets")
     resume_cases = glob.glob(os.path.join(root, "resumes", "*.json"))
@@ -94,8 +151,17 @@ def test_dataset_files_are_well_formed():
         assert set(case["expected"]) <= set(metrics.RESUME_FIELD_MATCHERS) | {"tech_stack"}, path
     for path in jd_cases:
         case = json.load(open(path))
-        assert case["title"] and os.path.exists(os.path.join(os.path.dirname(path), case["description_file"])), path
+        assert case["title"] and case["description_file"], path
+        # Real JD text is saved as private_* and stays on the labeler's machine; only
+        # its label file is committed.
+        if not case["description_file"].startswith("private_"):
+            assert os.path.exists(os.path.join(os.path.dirname(path), case["description_file"])), path
         assert set(case["expected"]) == {"must_have_skills", "nice_to_have_skills", "min_experience"}, path
+        if "source_url" in case:  # a real posting: provenance must be complete
+            assert case["source_url"].startswith("http"), path
+            date.fromisoformat(case["collected_on"])
+            assert case.get("split") in {"dev", "test"}, path
+            assert isinstance(case.get("labeled", True), bool), path
 
 
 def test_judge_aggregate_reports_pair_gap_and_injection_resistance():

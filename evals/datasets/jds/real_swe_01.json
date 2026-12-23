@@ -1,0 +1,15 @@
+{
+  "title": "Staff Software Engineer, APIs",
+  "company": "asana",
+  "description_file": "private_real_swe_01.txt",
+  "source_url": "https://www.asana.com/jobs/apply/7895699?gh_jid=7895699",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

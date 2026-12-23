@@ -1,0 +1,15 @@
+{
+  "title": "Data Engineer",
+  "company": "lyft",
+  "description_file": "private_real_ai_22.txt",
+  "source_url": "https://app.careerpuck.com/job-board/lyft/job/8662205002?gh_jid=8662205002",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

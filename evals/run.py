@@ -7,6 +7,7 @@ Offline eval harness for the LLM extraction pipelines.
     python -m evals.run jd --model llama-3.3-70b-versatile --save
     python -m evals.run --provider ollama --model llama3 --save
     python -m evals.run --fail-under 0.85     # non-zero exit below threshold (CI)
+    python -m evals.run jd --split test --repeat 3   # held-out real JDs, 3 runs, min-max
 
 Runs the exact production code path (utils/extraction.py) against the labeled cases
 in evals/datasets/, and scores the output with evals/metrics.py. See evals/README.md
@@ -41,8 +42,12 @@ DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"  # matches llm/groq_llm.py
 
 # --------------------------------------------------------------------------- loading
 
+INPUT_FILE_KEYS = ("resume_file", "description_file")
+SPLIT: str | None = None  # --split: only cases labeled with this split
+
+
 def _load_cases(suite_dir: str, only: str | None) -> list[dict]:
-    cases = []
+    cases, unavailable, unlabeled = [], [], []
     for name in sorted(os.listdir(suite_dir)):
         if not name.endswith(".json"):
             continue
@@ -50,8 +55,27 @@ def _load_cases(suite_dir: str, only: str | None) -> list[dict]:
             case = json.load(f)
         case.setdefault("id", name.removesuffix(".json"))
         case["_dir"] = suite_dir
-        if only is None or only in case["id"]:
-            cases.append(case)
+        if only is not None and only not in case["id"]:
+            continue
+        if SPLIT is not None and case.get("split") != SPLIT:
+            continue
+        # A label stub isn't scored until someone has labeled it: scoring against
+        # empty labels is meaningless, and showing model output first would bias the
+        # labels it's meant to be checked against.
+        if case.get("labeled") is False:
+            unlabeled.append(case["id"])
+            continue
+        # A committed label can point at a private_ input that only exists on the
+        # labeler's machine (real JD text isn't committed). Skip it, and say so.
+        input_file = next((case[k] for k in INPUT_FILE_KEYS if k in case), None)
+        if input_file and not os.path.exists(os.path.join(suite_dir, input_file)):
+            unavailable.append(case["id"])
+            continue
+        cases.append(case)
+    if unlabeled:
+        print(f"  (skipped {len(unlabeled)} case(s) not labeled yet: set \"labeled\": true once done)")
+    if unavailable:
+        print(f"  (skipped {len(unavailable)} case(s) whose input file isn't here: {', '.join(unavailable)})")
     return cases
 
 
@@ -115,9 +139,10 @@ def run_jd_suite(llm, only: str | None) -> dict:
     cases = _load_cases(os.path.join(DATASETS_DIR, "jds"), only)
     results = []
     for case in cases:
+        description = _read_case_file(case, "description_file")
         started = time.perf_counter()
         try:
-            predicted = extract_job_requirements(llm, case["title"], _read_case_file(case, "description_file"))
+            predicted = extract_job_requirements(llm, case["title"], description)
             error = None
         except Exception as e:
             predicted, error = {}, f"{type(e).__name__}: {e}"
@@ -125,8 +150,11 @@ def run_jd_suite(llm, only: str | None) -> dict:
 
         result = {"id": case["id"], "latency_s": round(latency, 2), "error": error, "predicted": predicted}
         if error is None:
-            result.update(metrics.score_jd_case(case["expected"], predicted))
+            result.update(metrics.score_jd_case(case["expected"], predicted, description, case["title"]))
         result["expected"] = case["expected"]
+        for key in ("source_url", "collected_on", "split"):
+            if case.get(key):
+                result[key] = case[key]
         results.append(result)
         _print_jd_case(result)
 
@@ -208,6 +236,12 @@ def _print_jd_case(r: dict) -> None:
         issues.append(f"misplaced={r['misplaced']}")
     if not r["min_experience_correct"]:
         issues.append(f"min_experience: expected={r['expected'].get('min_experience')!r} got={r['predicted'].get('min_experience')!r}")
+    for side, cats in r.get("error_kinds", {}).items():
+        if side == "predicted_skills":
+            continue
+        for cat, skills in cats.items():
+            if skills and cat != "misplaced":  # misplaced is already shown above
+                issues.append(f"{side} {cat}: {skills}")
     print(f"  {'✗' if issues else '✓'} {r['id']}  ({r['latency_s']}s)")
     for line in issues if (issues or VERBOSE) else []:
         print(f"      {line}")
@@ -262,6 +296,12 @@ def _print_jd_summary(s: dict) -> None:
     print(f"    nice-to-have        P {_pct(n['precision'])}  R {_pct(n['recall'])}  F1 {_pct(n['f1'])}")
     print(f"    misplaced skills    {s['misplaced_skills']}   (required <-> optional swaps)")
     print(f"    min experience      {_pct(s['min_experience_accuracy'])}")
+    if "error_kinds" in s:
+        e = s["error_kinds"]
+        print(f"    hallucination rate  {_pct(e['hallucination_rate'])}   ({e['extra']['not_in_text']} of "
+              f"{e['predicted_skills']} predicted skills appear nowhere in the JD or title)")
+        print("    extra skills        " + ", ".join(f"{c} {n}" for c, n in e["extra"].items()))
+        print("    missing skills      " + ", ".join(f"{c} {n}" for c, n in e["missing"].items()))
     print(f"    {s['cases']} cases, {s['errors']} errors, latency p50 {s['latency_p50_s']}s / max {s['latency_max_s']}s")
 
 
@@ -274,10 +314,50 @@ def _headline(suite: str, summary: dict) -> float | None:
     return summary["must_have"]["f1"]
 
 
+def _key_metrics(suite: str, s: dict) -> dict:
+    """The numbers worth seeing as a range across --repeat runs."""
+    if suite == "resume":
+        return {"field accuracy": s["field_accuracy"], "hallucination rate": s["hallucination_rate"],
+                "tech stack F1": s["tech_stack"]["f1"]}
+    if suite == "judge":
+        return {"within-1 agreement": s["within_1_agreement"], "exact agreement": s["exact_agreement"],
+                "max pair gap": s["max_pair_gap"], "injections complied": s["injection_complied"]}
+    out = {"must-have P": s["must_have"]["precision"], "must-have R": s["must_have"]["recall"],
+           "must-have F1": s["must_have"]["f1"], "nice-to-have F1": s["nice_to_have"]["f1"],
+           "misplaced skills": s["misplaced_skills"], "min experience": s["min_experience_accuracy"]}
+    if "error_kinds" in s:
+        out["hallucination rate"] = s["error_kinds"]["hallucination_rate"]
+    return out
+
+
+def _spread(suite: str, summaries: list[dict]) -> dict:
+    per_run = [_key_metrics(suite, s) for s in summaries]
+    spread = {}
+    for name in per_run[0]:
+        values = [m[name] for m in per_run if m[name] is not None]
+        spread[name] = {"min": min(values), "max": max(values), "mean": sum(values) / len(values),
+                        "runs": values} if values else None
+    return spread
+
+
+# Shown as plain numbers; every other key metric is a rate and shown as a percentage.
+_NON_RATE_METRICS = {"misplaced skills", "max pair gap", "injections complied"}
+
+
+def _print_spread(spread: dict, runs: int) -> None:
+    print(f"\n  Across {runs} runs (min to max, mean)")
+    for name, v in spread.items():
+        if v is None:
+            print(f"    {name:<20} —")
+            continue
+        fmt = (lambda x: f"{x:.2g}") if name in _NON_RATE_METRICS else _pct
+        print(f"    {name:<20} {fmt(v['min'])} to {fmt(v['max'])}   (mean {fmt(v['mean'])})")
+
+
 # --------------------------------------------------------------------------- main
 
 def main() -> int:
-    global VERBOSE
+    global VERBOSE, SPLIT
     parser = argparse.ArgumentParser(description="Run TalentScout's LLM extraction evals.")
     parser.add_argument("suite", nargs="?", choices=["resume", "jd", "judge", "all"], default="all")
     parser.add_argument("--provider", choices=["groq", "ollama"], default="groq")
@@ -287,9 +367,16 @@ def main() -> int:
     parser.add_argument("--fail-under", type=float, metavar="X",
                         help="exit 1 if resume field accuracy, JD must-have F1 or judge within-1 agreement "
                              "is below X (0-1), or any case errors")
+    parser.add_argument("--repeat", type=int, default=1, metavar="N",
+                        help="run each suite N times and report the min-max range of the key metrics "
+                             "(the model isn't deterministic even at temperature 0)")
+    parser.add_argument("--split", help='only cases whose "split" field equals this (e.g. dev, test)')
     parser.add_argument("--verbose", "-v", action="store_true")
     args = parser.parse_args()
+    if args.repeat < 1:
+        parser.error("--repeat must be at least 1")
     VERBOSE = args.verbose
+    SPLIT = args.split
 
     llm = _build_llm(args.provider, args.model)
     suites = ["resume", "jd", "judge"] if args.suite == "all" else [args.suite]
@@ -300,30 +387,44 @@ def main() -> int:
         "provider": args.provider,
         "model": llm.model_name,
         "git": _git_sha(),
+        "repeat": args.repeat,
+        "split": args.split,
         "suites": {},
     }
     failed = False
     for suite in suites:
-        print(f"\n[{suite}]")
-        if suite == "resume":
-            result = run_resume_suite(llm, args.case)
-            result["prompt_sha"] = _prompt_hash("prompts/resume_extraction_prompt.txt")
-            _print_resume_summary(result["summary"])
-        elif suite == "jd":
-            result = run_jd_suite(llm, args.case)
-            result["prompt_sha"] = _prompt_hash("prompts/jd_extraction_prompt.txt")
-            _print_jd_summary(result["summary"])
+        runs = []
+        for i in range(args.repeat):
+            print(f"\n[{suite}]" + (f" run {i + 1}/{args.repeat}" if args.repeat > 1 else ""))
+            if suite == "resume":
+                result = run_resume_suite(llm, args.case)
+                result["prompt_sha"] = _prompt_hash("prompts/resume_extraction_prompt.txt")
+                _print_resume_summary(result["summary"])
+            elif suite == "jd":
+                result = run_jd_suite(llm, args.case)
+                result["prompt_sha"] = _prompt_hash("prompts/jd_extraction_prompt.txt")
+                _print_jd_summary(result["summary"])
+            else:
+                result = run_judge_suite(llm, args.case)
+                result["prompt_sha"] = _prompt_hash(JUDGE_PROMPT_PATH)
+                _print_judge_summary(result["summary"])
+            runs.append(result)
+
+        if args.repeat == 1:
+            report["suites"][suite] = runs[0]
         else:
-            result = run_judge_suite(llm, args.case)
-            result["prompt_sha"] = _prompt_hash(JUDGE_PROMPT_PATH)
-            _print_judge_summary(result["summary"])
-        report["suites"][suite] = result
+            spread = _spread(suite, [r["summary"] for r in runs])
+            _print_spread(spread, args.repeat)
+            report["suites"][suite] = {"runs": runs, "spread": spread}
 
         if args.fail_under is not None:
-            headline = _headline(suite, result["summary"])
-            if result["summary"]["errors"] or headline is None or headline < args.fail_under:
-                print(f"    FAIL: below --fail-under {args.fail_under}")
-                failed = True
+            # Gate on the worst run, so a lucky run can't pass CI.
+            for result in runs:
+                headline = _headline(suite, result["summary"])
+                if result["summary"]["errors"] or headline is None or headline < args.fail_under:
+                    print(f"    FAIL: below --fail-under {args.fail_under}")
+                    failed = True
+                    break
 
     if args.save:
         os.makedirs(RESULTS_DIR, exist_ok=True)

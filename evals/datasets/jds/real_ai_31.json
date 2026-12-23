@@ -1,0 +1,15 @@
+{
+  "title": "Principal Machine Learning Engineer, Ads Quality",
+  "company": "pinterest",
+  "description_file": "private_real_ai_31.txt",
+  "source_url": "https://www.pinterestcareers.com/jobs/?gh_jid=8386360",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

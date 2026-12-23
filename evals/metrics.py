@@ -13,7 +13,7 @@ the failure that matters most for a hiring tool — inventing data:
 import re
 from difflib import SequenceMatcher
 
-from utils.job_match import normalize_skill
+from utils.job_match import _ALIASES, normalize_skill
 
 OUTCOMES = ("correct", "wrong", "missed", "hallucinated")
 
@@ -141,7 +141,105 @@ def score_resume_case(expected: dict, predicted: dict) -> dict:
     return result
 
 
-def score_jd_case(expected: dict, predicted: dict) -> dict:
+# The JD prompt (prompts/jd_extraction_prompt.txt) asks for at most this many skills
+# per list. Keep in step with the prompt: it's how missed skills get attributed to the
+# cap rather than to the model.
+JD_PROMPT_SKILL_CAP = 8
+
+# Skills the JD prompt tells the model to fold into a canonical name. A predicted
+# "Python" counts as found in the text when the JD only says "FastAPI". Mirrors the
+# prompt's examples; extend both together.
+JD_PROMPT_FOLDS = {
+    "python": ["fastapi", "django", "flask"],
+    "nodejs": ["express", "nestjs"],
+    "react": ["nextjs", "next.js"],
+    "sql": ["postgresql", "postgres", "mysql"],
+    "aws": ["eks", "ec2", "lambda"],
+}
+
+JD_EXTRA_CATEGORIES = ("misplaced", "from_title", "not_in_text", "in_text_unlabeled")
+JD_MISSING_CATEGORIES = ("misplaced", "over_cap", "missed")
+
+
+def _surface_forms(skill: str) -> set[str]:
+    """Every spelling that counts as the JD mentioning `skill`."""
+    key = normalize_skill(skill)
+    forms = {skill.strip().lower(), key}
+    forms |= {alias for alias, target in _ALIASES.items() if target == key}
+    forms |= set(JD_PROMPT_FOLDS.get(key, []))
+    return {f for f in forms if f}
+
+
+def mentions_skill(text: str, skill: str) -> bool:
+    """Whether `text` names `skill` in any accepted spelling. Short names ("Go", "R",
+    "C") must stand alone as a word, or "go" would match "good". Longer names are also
+    checked with punctuation and spaces removed, so "Node.js", "node js" and "NodeJS"
+    all match."""
+    lowered = (text or "").lower()
+    compact = re.sub(r"[^a-z0-9+#]", "", lowered)
+    for form in _surface_forms(skill):
+        if re.search(rf"(?<![a-z0-9+#]){re.escape(form)}(?![a-z0-9+#])", lowered):
+            return True
+        squashed = re.sub(r"[^a-z0-9+#]", "", form)
+        if len(squashed) > 3 and squashed in compact:
+            return True
+    return False
+
+
+def classify_jd_errors(expected: dict, predicted: dict, description: str, title: str = "") -> dict:
+    """Splits the JD extraction's mistakes into kinds that call for different fixes.
+
+    Extra skills (predicted, not in that list's labels):
+      misplaced          labeled, but in the other list (required <-> optional)
+      from_title         not in the description, but in the job title
+      not_in_text        in neither: a hallucination
+      in_text_unlabeled  the JD mentions it, but the labels left it out: a name
+                         mismatch, a generic phrase, or a labeling disagreement.
+                         Needs a human look.
+    Missing skills (labeled, not predicted in that list):
+      misplaced          predicted, but in the other list
+      over_cap           the model's list was already at the prompt's cap, so the
+                         prompt, not the model, dropped it
+      missed             everything else
+    Each category holds normalized skill names, as tagged "must:" or "nice:"."""
+    groups = {"must": "must_have_skills", "nice": "nice_to_have_skills"}
+    exp = {g: {normalize_skill(s): s for s in expected.get(k) or [] if normalize_skill(s)} for g, k in groups.items()}
+    pred = {g: {normalize_skill(s): s for s in predicted.get(k) or [] if normalize_skill(s)} for g, k in groups.items()}
+    other = {"must": "nice", "nice": "must"}
+
+    extra = {c: [] for c in JD_EXTRA_CATEGORIES}
+    missing = {c: [] for c in JD_MISSING_CATEGORIES}
+    for g in groups:
+        for key, raw in pred[g].items():
+            if key in exp[g]:
+                continue
+            if key in exp[other[g]]:
+                cat = "misplaced"
+            elif mentions_skill(description, raw):
+                cat = "in_text_unlabeled"
+            elif mentions_skill(title, raw):
+                cat = "from_title"
+            else:
+                cat = "not_in_text"
+            extra[cat].append(f"{g}:{key}")
+
+        lost = [k for k in exp[g] if k not in pred[g]]
+        # Which of the lost skills the cap pushed out can't be known, only how many:
+        # at most the number of labels beyond the cap.
+        cap_room = max(0, len(exp[g]) - JD_PROMPT_SKILL_CAP) if len(pred[g]) >= JD_PROMPT_SKILL_CAP else 0
+        for key in lost:
+            if key in pred[other[g]]:
+                missing["misplaced"].append(f"{g}:{key}")
+            elif cap_room:
+                missing["over_cap"].append(f"{g}:{key}")
+                cap_room -= 1
+            else:
+                missing["missed"].append(f"{g}:{key}")
+
+    return {"extra": extra, "missing": missing, "predicted_skills": sum(len(p) for p in pred.values())}
+
+
+def score_jd_case(expected: dict, predicted: dict, description: str | None = None, title: str = "") -> dict:
     exp_must = {normalize_skill(s) for s in expected.get("must_have_skills", [])}
     exp_nice = {normalize_skill(s) for s in expected.get("nice_to_have_skills", [])}
     pred_must = {normalize_skill(s) for s in predicted.get("must_have_skills", [])}
@@ -159,6 +257,7 @@ def score_jd_case(expected: dict, predicted: dict) -> dict:
         # score by a lot more than its set-level F1 suggests — tracked on its own.
         "misplaced": sorted((exp_must & pred_nice) | (exp_nice & pred_must)),
         "min_experience_correct": min_experience_correct,
+        **({"error_kinds": classify_jd_errors(expected, predicted, description, title)} if description is not None else {}),
     }
 
 
@@ -205,12 +304,24 @@ def aggregate_jd(case_results: list[dict]) -> dict:
         misplaced += len(r["misplaced"])
         min_exp_correct += int(r["min_experience_correct"])
     n = len(case_results)
-    return {
+    summary = {
         "must_have": {**must, **prf(must["tp"], must["fp"], must["fn"])},
         "nice_to_have": {**nice, **prf(nice["tp"], nice["fp"], nice["fn"])},
         "misplaced_skills": misplaced,
         "min_experience_accuracy": min_exp_correct / n if n else None,
     }
+    classified = [r["error_kinds"] for r in case_results if "error_kinds" in r]
+    if classified:
+        predicted_total = sum(e["predicted_skills"] for e in classified)
+        not_in_text = sum(len(e["extra"]["not_in_text"]) for e in classified)
+        summary["error_kinds"] = {
+            "extra": {c: sum(len(e["extra"][c]) for e in classified) for c in JD_EXTRA_CATEGORIES},
+            "missing": {c: sum(len(e["missing"][c]) for e in classified) for c in JD_MISSING_CATEGORIES},
+            "predicted_skills": predicted_total,
+            # Out of every skill the model output: the share that the JD never mentions.
+            "hallucination_rate": not_in_text / predicted_total if predicted_total else None,
+        }
+    return summary
 
 
 # --------------------------------------------------------------------------- judge

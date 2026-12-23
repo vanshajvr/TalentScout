@@ -1,0 +1,15 @@
+{
+  "title": "Senior Machine Learning Engineer, Fulfillment",
+  "company": "instacart",
+  "description_file": "private_real_ai_19.txt",
+  "source_url": "https://instacart.careers/job/?gh_jid=8240305",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Software Engineer, Collections Infra",
+  "company": "notion",
+  "description_file": "private_real_swe_08.txt",
+  "source_url": "https://jobs.ashbyhq.com/notion/0fb1f7e2-ffe4-433c-a27d-62fa7f1d880f",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

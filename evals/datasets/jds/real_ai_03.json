@@ -1,0 +1,15 @@
+{
+  "title": "Principal Machine Learning Engineer- LLM Fine-tuning and Optimization",
+  "company": "airbnb",
+  "description_file": "private_real_ai_03.txt",
+  "source_url": "https://careers.airbnb.com/positions/7955579?gh_jid=7955579",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

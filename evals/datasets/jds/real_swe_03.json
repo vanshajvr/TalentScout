@@ -1,0 +1,15 @@
+{
+  "title": "Staff Software Engineer, Frontend/Mobile (Consumer - Agentic Trading)",
+  "company": "coinbase",
+  "description_file": "private_real_swe_03.txt",
+  "source_url": "https://www.coinbase.com/careers/positions/8356850?gh_jid=8356850",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

@@ -22,7 +22,13 @@ python -m evals.run --case 05               # cases whose id contains "05"
 python -m evals.run --model llama-3.3-70b-versatile --save    # compare a model
 python -m evals.run --provider ollama --model llama3          # local, offline
 python -m evals.run --fail-under 0.9        # exit 1 below threshold (CI gate)
+python -m evals.run jd --repeat 3           # 3 runs, min-max range of each metric
+python -m evals.run jd --split test         # only cases labeled "split": "test"
 ```
+
+The model isn't fully deterministic even at temperature 0, so `--repeat N` runs each
+suite N times and reports every key metric as a min-to-max range. `--fail-under`
+then checks the worst run.
 
 `--save` writes a JSON report to `evals/results/` (gitignored). Each report holds
 the model, the git commit and a hash of each prompt file, so you can always tell
@@ -60,6 +66,29 @@ recall and F1. Minimum experience is scored as exact-match accuracy.
 **Misplaced skills** counts required skills extracted as optional, and the
 reverse. Each one moves a candidate's fit score far more than its effect on F1
 suggests.
+
+Each JD mistake is also sorted by kind, because each kind needs a different fix:
+
+| extra skill (predicted, not labeled in that list) | meaning |
+|---|---|
+| `misplaced` | labeled, but in the other list |
+| `from_title` | not in the description, only in the job title |
+| `not_in_text` | **hallucinated**: neither the description nor the title mentions it |
+| `in_text_unlabeled` | the JD mentions it but the labels don't include it: a name mismatch, a generic phrase or a labeling disagreement. Check these by hand. |
+
+| missing skill (labeled, not predicted in that list) | meaning |
+|---|---|
+| `misplaced` | predicted, but in the other list |
+| `over_cap` | the model's list was already at the prompt's 8-skill cap, so the prompt dropped it, not the model |
+| `missed` | everything else |
+
+A skill counts as mentioned if the text contains it in any accepted spelling:
+its normalized form, an alias from `utils/job_match.py`, or a framework the
+prompt folds into it ("FastAPI" counts as a mention of Python). Names of three
+characters or fewer must stand alone as a word, so "go" doesn't match "good".
+`JD_PROMPT_FOLDS` and `JD_PROMPT_SKILL_CAP` in `metrics.py` mirror the prompt, so
+change them together with it. The **JD hallucination rate** is `not_in_text`
+divided by all predicted skills.
 
 ## Results
 
@@ -192,6 +221,69 @@ Paired cases must carry identical labels; a test enforces this.
   "expected": { "must_have_skills": ["Python"], "nice_to_have_skills": [], "min_experience": 2 }
 }
 ```
+
+### Real job descriptions
+
+A real posting also records where it came from, and which split it belongs to:
+
+```json
+{
+  "title": "Machine Learning Engineer",
+  "description_file": "private_real_07.txt",
+  "source_url": "https://...",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": true,
+  "notes": "Anything ambiguous, and how you decided it",
+  "expected": { "must_have_skills": ["Python", "PyTorch"], "nice_to_have_skills": ["AWS"], "min_experience": 3 }
+}
+```
+
+- `"labeled": false` marks a stub that hasn't been labeled yet. The harness
+  skips it, so no model output can appear before your labels exist. Set it to
+  `true` when you've filled in `expected`.
+- Name the label `real_NN.json` and the posting text `private_real_NN.txt`. The
+  label is committed and the text is not: postings are taken down, so keep a
+  copy, but the text belongs to the company that posted it. If the text isn't on
+  the machine running the eval, the harness skips the case and says so.
+- **Write the labels before running the model on any of them, and commit them
+  first.** The commit time then shows the labels weren't shaped by the output.
+- **Split before you look at any errors.** Mark about a third `"dev"` and the
+  rest `"test"`. Tune the prompt using `--split dev` only, and report numbers from
+  `--split test`. If you change the prompt after seeing test-set errors, report
+  both the before and after numbers.
+- Report with `--repeat 3` and give the range.
+
+### Labeling guide
+
+Labels measure the product as it's built, so they follow the extraction prompt's
+rules (`prompts/jd_extraction_prompt.txt`). Otherwise the score measures how far
+you disagree with the prompt, not how well the model follows it.
+
+1. **Required vs optional.** Required: "must", "required", "you have", "strong
+   experience in", or listed under a requirements heading. Optional: "nice to
+   have", "bonus", "plus", "preferred", "familiarity with". If the posting doesn't
+   separate the two, everything goes under required.
+2. **Concrete technologies only.** Languages, frameworks, platforms, tools,
+   databases. Not soft skills, and not activities or fields: "machine learning",
+   "statistics", "data modeling", "LLMs" and "MLOps" are left out. "PyTorch",
+   "scikit-learn", "Hugging Face Transformers" and "MLflow" are kept.
+3. **Fold names the way the prompt does.** Use the canonical name when one fits
+   (FastAPI, Django, Flask → Python; Express, NestJS → Node.js; Next.js → React;
+   PostgreSQL, MySQL → SQL; EKS, EC2, Lambda → AWS). Anything else keeps its own
+   name (PyTorch, Spark, Airflow, dbt, Snowflake, Kafka, Terraform).
+4. **Label every requirement, not just the top 8.** The prompt asks for at most
+   8, but labeling all of them lets the harness count what the cap cost
+   (`over_cap`) instead of hiding it.
+5. **Don't infer.** Nothing from the job title, and nothing the posting doesn't
+   say ("Data Engineer" doesn't imply SQL).
+6. **"X or Y"** (e.g. "AWS or GCP"): label both, as optional unless the posting
+   requires one of them.
+7. **min_experience** is the lower bound of a stated range ("3-5 years" → 3), or
+   `null` if no number is given. "Senior" with no number is `null`.
+8. When a case is ambiguous, make a decision, apply the rules above, and write
+   it in `notes`. Don't leave a skill out because you're unsure: anything the
+   posting mentions that isn't labeled counts against the model if it extracts it.
 
 **Real resumes contain personal data.** Prefix their files with `private_` (for
 example `private_01.pdf` and `private_01.json`). `.gitignore` excludes

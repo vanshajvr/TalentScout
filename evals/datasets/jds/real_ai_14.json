@@ -1,0 +1,15 @@
+{
+  "title": "Staff Data Engineer",
+  "company": "discord",
+  "description_file": "private_real_ai_14.txt",
+  "source_url": "https://job-boards.greenhouse.io/discord/jobs/8691572002",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

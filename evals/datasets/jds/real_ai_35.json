@@ -1,0 +1,15 @@
+{
+  "title": "Senior Machine Learning Engineer",
+  "company": "reddit",
+  "description_file": "private_real_ai_35.txt",
+  "source_url": "https://job-boards.greenhouse.io/reddit/jobs/6960833",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

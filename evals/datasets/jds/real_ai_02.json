@@ -1,0 +1,15 @@
+{
+  "title": "Senior Software Engineer, Backend (ML Training and Serving)",
+  "company": "affirm",
+  "description_file": "private_real_ai_02.txt",
+  "source_url": "https://job-boards.greenhouse.io/affirm/jobs/8201463003",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

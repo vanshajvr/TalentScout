@@ -1,0 +1,15 @@
+{
+  "title": "AI Engineer, AI FDE",
+  "company": "databricks",
+  "description_file": "private_real_ai_11.txt",
+  "source_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8878948002",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

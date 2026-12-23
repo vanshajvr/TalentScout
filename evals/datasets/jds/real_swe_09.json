@@ -1,0 +1,15 @@
+{
+  "title": "Staff Software Engineer, Backend Platform",
+  "company": "robinhood",
+  "description_file": "private_real_swe_09.txt",
+  "source_url": "https://boards.greenhouse.io/robinhood/jobs/8244209?t=gh_src=&gh_jid=8244209",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

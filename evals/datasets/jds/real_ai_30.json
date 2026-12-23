@@ -1,0 +1,15 @@
+{
+  "title": "Machine Learning Engineer, EPD Ads",
+  "company": "pinterest",
+  "description_file": "private_real_ai_30.txt",
+  "source_url": "https://www.pinterestcareers.com/jobs/?gh_jid=6121543",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Senior Data Scientist, Guest & Host",
+  "company": "airbnb",
+  "description_file": "private_real_ai_04.txt",
+  "source_url": "https://careers.airbnb.com/positions/7662244?gh_jid=7662244",
+  "collected_on": "2026-12-23",
+  "split": "test",
+  "labeled": false,
+  "notes": "",
+  "expected": {
+    "must_have_skills": [],
+    "nice_to_have_skills": [],
+    "min_experience": null
+  }
+}
