@@ -5,11 +5,27 @@
   "source_url": "https://app.careerpuck.com/job-board/lyft/job/8603653002?gh_jid=8603653002",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "Golang labeled Go. Experience: 5+, or PhD with 3+; baseline 5.",
+  "label_source": "LLM-drafted, reviewed by hand",
+  "experience_paths": [
+    {
+      "years": 5,
+      "path": "M.S."
+    },
+    {
+      "years": 3,
+      "path": "Ph.D."
+    }
+  ],
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "TensorFlow",
+      "PyTorch",
+      "Python",
+      "Go"
+    ],
     "nice_to_have_skills": [],
-    "min_experience": null
+    "min_experience": 5
   }
 }

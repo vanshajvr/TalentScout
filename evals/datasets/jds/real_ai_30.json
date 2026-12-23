@@ -5,11 +5,19 @@
   "source_url": "https://www.pinterestcareers.com/jobs/?gh_jid=6121543",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "'big data technologies (e.g., Hadoop/Spark)' inside a required item: must. The 'SQL/data exploration' mention describes LLM tools, not a SQL requirement.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "must_have_skills": [
+      "Hadoop",
+      "Spark"
+    ],
+    "nice_to_have_skills": [
+      "Cursor",
+      "Copilot",
+      "Codex"
+    ],
+    "min_experience": 2
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

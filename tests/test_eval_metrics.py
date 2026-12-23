@@ -94,6 +94,18 @@ def test_mentions_skill_handles_spellings_folds_and_short_names():
     assert not metrics.mentions_skill("Build data pipelines", "Airflow")
 
 
+def test_jd_scoring_applies_the_prompts_folds_to_labels_and_predictions():
+    # The posting says MySQL and Django; the prompt tells the model to write SQL and Python.
+    r = metrics.score_jd_case(
+        {"must_have_skills": ["MySQL", "Django"], "nice_to_have_skills": ["S3"], "min_experience": None},
+        {"must_have_skills": ["SQL", "Python"], "nice_to_have_skills": ["AWS"], "min_experience": None},
+    )
+    assert (r["must_have"]["tp"], r["must_have"]["fp"], r["must_have"]["fn"]) == (2, 0, 0)
+    assert r["nice_to_have"]["tp"] == 1
+    # Resume tech stacks keep the plain normalization: MySQL is not SQL there.
+    assert metrics.score_set(["MySQL"], ["SQL"])["tp"] == 0
+
+
 def test_classify_jd_errors_separates_hallucinations_from_other_mistakes():
     description = "Required: Python, Airflow, Spark. Nice to have: dbt. We use Snowflake."
     expected = {"must_have_skills": ["Python", "Airflow", "Spark"], "nice_to_have_skills": ["dbt"]}

@@ -10,6 +10,7 @@ def test_normalize_skill_aliases_and_punctuation():
     assert normalize_skill("React.js") == normalize_skill("React") == "react"
     assert normalize_skill("Golang") == "go"
     assert normalize_skill("K8s") == "kubernetes"
+    assert normalize_skill("Google Cloud Platform") == normalize_skill("Google Cloud") == normalize_skill("GCP")
 
 
 def test_normalize_skill_keeps_c_variants_distinct():

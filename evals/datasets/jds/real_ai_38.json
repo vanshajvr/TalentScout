@@ -5,11 +5,12 @@
   "source_url": "https://stripe.com/jobs/search?gh_jid=8364868",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "A finance role that names no technologies: tests whether the model invents some (e.g. SQL or Excel from 'data analyst').",
   "expected": {
     "must_have_skills": [],
     "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "min_experience": 7
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

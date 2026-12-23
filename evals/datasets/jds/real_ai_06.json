@@ -5,11 +5,20 @@
   "source_url": "https://www.brex.com/careers/8606885002?gh_jid=8606885002",
   "collected_on": "2026-12-23",
   "split": "dev",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "OAuth labeled as a concrete protocol; RBAC treated as a concept. Bonus lists marketplaces as examples (iOS, Slack, Shopify, GitHub, Chrome): labeled nice. MCP/OpenAI/Claude appear only in responsibilities, not labeled.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
+    "must_have_skills": [
+      "OAuth"
+    ],
+    "nice_to_have_skills": [
+      "iOS",
+      "Slack",
+      "Shopify",
+      "GitHub",
+      "Chrome"
+    ],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

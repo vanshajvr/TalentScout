@@ -5,11 +5,21 @@
   "source_url": "https://job-boards.greenhouse.io/discord/jobs/8942144002",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "dbt and BigQuery appear in responsibilities and as bonus; labeled nice. 'Version control and CI/CD fundamentals' names no tool.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "must_have_skills": [
+      "SQL",
+      "Python"
+    ],
+    "nice_to_have_skills": [
+      "dbt",
+      "BigQuery",
+      "Looker",
+      "Tableau",
+      "SensorTower"
+    ],
+    "min_experience": 2
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

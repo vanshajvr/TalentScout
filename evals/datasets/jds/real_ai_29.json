@@ -5,11 +5,19 @@
   "source_url": "https://jobs.lever.co/palantir/6b4b087c-4fc6-476d-9e72-e1bc6ac6c62a",
   "collected_on": "2026-12-23",
   "split": "dev",
-  "labeled": false,
+  "labeled": true,
   "notes": "",
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "Java",
+      "C++",
+      "Python",
+      "JavaScript",
+      "React",
+      "TypeScript"
+    ],
     "nice_to_have_skills": [],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

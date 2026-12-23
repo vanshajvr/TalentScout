@@ -5,11 +5,16 @@
   "source_url": "https://jobs.ashbyhq.com/cohere/8f60b8e2-55b9-4258-a4cc-813273161f97",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "'You may be a good fit if you have' treated as the requirements list. CNI treated as a concept; 'GPU-cluster experience is a plus' names no technology.",
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "Kubernetes",
+      "Python",
+      "Go"
+    ],
     "nice_to_have_skills": [],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

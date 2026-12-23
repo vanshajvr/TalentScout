@@ -5,11 +5,22 @@
   "source_url": "https://boards.greenhouse.io/figma/jobs/5551532004?gh_jid=5551532004",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "ML libraries follow 'familiarity with' inside a requirements item: optional (wording beats heading). '5+ years SWE, 3+ applied ML': overall 5.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "must_have_skills": [
+      "Python"
+    ],
+    "nice_to_have_skills": [
+      "PyTorch",
+      "TensorFlow",
+      "scikit-learn",
+      "Spark MLlib",
+      "XGBoost",
+      "C++",
+      "Go"
+    ],
+    "min_experience": 5
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

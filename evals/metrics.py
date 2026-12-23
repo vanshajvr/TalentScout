@@ -101,11 +101,11 @@ def score_scalar(expected, predicted, matcher) -> str:
     return "correct" if matcher(expected, predicted) else "wrong"
 
 
-def score_set(expected: list | None, predicted: list | None) -> dict:
+def score_set(expected: list | None, predicted: list | None, normalize=normalize_skill) -> dict:
     """Skill-list comparison via the same normalization the fit scorer uses, so
     "Node.js" and "node" count as the same skill here exactly as they do in ranking."""
-    exp = {normalize_skill(s) for s in (expected or []) if isinstance(s, str) and s.strip()}
-    pred = {normalize_skill(s) for s in (predicted or []) if isinstance(s, str) and s.strip()}
+    exp = {normalize(s) for s in (expected or []) if isinstance(s, str) and s.strip()}
+    pred = {normalize(s) for s in (predicted or []) if isinstance(s, str) and s.strip()}
     exp.discard("")
     pred.discard("")
     return {
@@ -148,14 +148,27 @@ JD_PROMPT_SKILL_CAP = 8
 
 # Skills the JD prompt tells the model to fold into a canonical name. A predicted
 # "Python" counts as found in the text when the JD only says "FastAPI". Mirrors the
-# prompt's examples; extend both together.
+# prompt's examples, plus the other AWS services the labeling guide folds the same
+# way (evals/README.md). Extend them together.
 JD_PROMPT_FOLDS = {
     "python": ["fastapi", "django", "flask"],
     "nodejs": ["express", "nestjs"],
     "react": ["nextjs", "next.js"],
     "sql": ["postgresql", "postgres", "mysql"],
-    "aws": ["eks", "ec2", "lambda"],
+    "aws": ["eks", "ec2", "lambda", "s3", "sqs", "sns", "athena"],
 }
+
+# Reverse of JD_PROMPT_FOLDS: "mysql" -> "sql", "django" -> "python", ...
+_FOLD_TO_CANONICAL = {normalize_skill(src): canon for canon, srcs in JD_PROMPT_FOLDS.items() for src in srcs}
+
+
+def canonical_jd_skill(skill: str) -> str:
+    """Normalized name with the prompt's folds applied. Labels name tools as the
+    posting does ("MySQL"), while the prompt tells the model to write "SQL"; both
+    sides go through this before comparing, so neither is marked wrong for it."""
+    key = normalize_skill(skill)
+    return _FOLD_TO_CANONICAL.get(key, key)
+
 
 JD_EXTRA_CATEGORIES = ("misplaced", "from_title", "not_in_text", "in_text_unlabeled")
 JD_MISSING_CATEGORIES = ("misplaced", "over_cap", "missed")
@@ -203,8 +216,8 @@ def classify_jd_errors(expected: dict, predicted: dict, description: str, title:
       missed             everything else
     Each category holds normalized skill names, as tagged "must:" or "nice:"."""
     groups = {"must": "must_have_skills", "nice": "nice_to_have_skills"}
-    exp = {g: {normalize_skill(s): s for s in expected.get(k) or [] if normalize_skill(s)} for g, k in groups.items()}
-    pred = {g: {normalize_skill(s): s for s in predicted.get(k) or [] if normalize_skill(s)} for g, k in groups.items()}
+    exp = {g: {canonical_jd_skill(s): s for s in expected.get(k) or [] if canonical_jd_skill(s)} for g, k in groups.items()}
+    pred = {g: {canonical_jd_skill(s): s for s in predicted.get(k) or [] if canonical_jd_skill(s)} for g, k in groups.items()}
     other = {"must": "nice", "nice": "must"}
 
     extra = {c: [] for c in JD_EXTRA_CATEGORIES}
@@ -240,10 +253,10 @@ def classify_jd_errors(expected: dict, predicted: dict, description: str, title:
 
 
 def score_jd_case(expected: dict, predicted: dict, description: str | None = None, title: str = "") -> dict:
-    exp_must = {normalize_skill(s) for s in expected.get("must_have_skills", [])}
-    exp_nice = {normalize_skill(s) for s in expected.get("nice_to_have_skills", [])}
-    pred_must = {normalize_skill(s) for s in predicted.get("must_have_skills", [])}
-    pred_nice = {normalize_skill(s) for s in predicted.get("nice_to_have_skills", [])}
+    exp_must = {canonical_jd_skill(s) for s in expected.get("must_have_skills") or []}
+    exp_nice = {canonical_jd_skill(s) for s in expected.get("nice_to_have_skills") or []}
+    pred_must = {canonical_jd_skill(s) for s in predicted.get("must_have_skills") or []}
+    pred_nice = {canonical_jd_skill(s) for s in predicted.get("nice_to_have_skills") or []}
 
     exp_min, pred_min = expected.get("min_experience"), predicted.get("min_experience")
     min_experience_correct = (
@@ -251,8 +264,8 @@ def score_jd_case(expected: dict, predicted: dict, description: str | None = Non
         or (exp_min is not None and pred_min is not None and abs(float(exp_min) - float(pred_min)) < 0.01)
     )
     return {
-        "must_have": score_set(expected.get("must_have_skills"), predicted.get("must_have_skills")),
-        "nice_to_have": score_set(expected.get("nice_to_have_skills"), predicted.get("nice_to_have_skills")),
+        "must_have": score_set(expected.get("must_have_skills"), predicted.get("must_have_skills"), canonical_jd_skill),
+        "nice_to_have": score_set(expected.get("nice_to_have_skills"), predicted.get("nice_to_have_skills"), canonical_jd_skill),
         # A required skill demoted to nice-to-have (or the reverse) changes the fit
         # score by a lot more than its set-level F1 suggests — tracked on its own.
         "misplaced": sorted((exp_must & pred_nice) | (exp_nice & pred_must)),

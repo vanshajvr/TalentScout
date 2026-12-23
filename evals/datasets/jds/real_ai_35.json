@@ -5,11 +5,25 @@
   "source_url": "https://job-boards.greenhouse.io/reddit/jobs/6960833",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "XGBoost appears as an example algorithm next to Random Forests and regressions ('a strong grasp of algorithms'): treated as a concept, not labeled (confirmed in review). '3-5+ years': lower bound 3.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "must_have_skills": [
+      "Python",
+      "Java",
+      "Go",
+      "PyTorch",
+      "TensorFlow"
+    ],
+    "nice_to_have_skills": [
+      "Spark",
+      "Kafka",
+      "Ray",
+      "Airflow",
+      "BigQuery",
+      "Redis"
+    ],
+    "min_experience": 3
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

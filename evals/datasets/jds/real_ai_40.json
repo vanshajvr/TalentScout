@@ -5,11 +5,17 @@
   "source_url": "https://job-boards.greenhouse.io/twilio/jobs/8258593",
   "collected_on": "2026-12-23",
   "split": "dev",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "Near-duplicate of real_ai_39 at a lower level.",
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "Python",
+      "AWS",
+      "GCP",
+      "Azure"
+    ],
     "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "min_experience": 8
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

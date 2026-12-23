@@ -5,11 +5,18 @@
   "source_url": "https://job-boards.greenhouse.io/discord/jobs/8691572002",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "'for example, dbt, BigQuery, Dagster, or equivalent' inside a required item: must.",
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "SQL",
+      "Python",
+      "dbt",
+      "BigQuery",
+      "Dagster"
+    ],
     "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "min_experience": 7
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

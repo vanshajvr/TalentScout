@@ -5,11 +5,22 @@
   "source_url": "https://www.coinbase.com/careers/positions/8356850?gh_jid=8356850",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "'native iOS (Swift) or Android (Kotlin)': all four labeled must. 'Backend experience (Go preferred) ... a plus': nice.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "must_have_skills": [
+      "React Native",
+      "iOS",
+      "Swift",
+      "Android",
+      "Kotlin",
+      "TypeScript",
+      "React"
+    ],
+    "nice_to_have_skills": [
+      "Go"
+    ],
+    "min_experience": 8
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

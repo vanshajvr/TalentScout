@@ -5,11 +5,25 @@
   "source_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8878948002",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "9 must-haves, over the prompt's cap of 8. 'Extensive years' gives no number. RAG/Text2SQL/fine-tuning are techniques. '[Preferred]' Databricks and Apache Spark: nice.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
+    "must_have_skills": [
+      "Hugging Face",
+      "LangChain",
+      "DSPy",
+      "pandas",
+      "scikit-learn",
+      "PyTorch",
+      "AWS",
+      "Azure",
+      "GCP"
+    ],
+    "nice_to_have_skills": [
+      "Databricks",
+      "Spark"
+    ],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

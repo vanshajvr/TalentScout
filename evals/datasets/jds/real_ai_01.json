@@ -5,11 +5,18 @@
   "source_url": "https://job-boards.greenhouse.io/affirm/jobs/8199419003",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "Languages/technologies named with 'like' inside required items count as required. 'Python or Kotlin' means either; see the either/or limitation in evals/README.md.",
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "Python",
+      "Kotlin",
+      "AWS",
+      "MySQL",
+      "Kubernetes"
+    ],
     "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "min_experience": 4
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

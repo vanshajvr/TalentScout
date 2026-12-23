@@ -5,11 +5,17 @@
   "source_url": "https://careers.datadoghq.com/detail/8501791/?gh_jid=8501791",
   "collected_on": "2026-12-23",
   "split": "dev",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "MCP appears among examples of agent-facing systems ('APIs, MCP servers, tools, context layers'): treated as a concept like XGBoost in real_ai_35, not labeled (reviewer decision). Kubernetes and Amazon ECS appear only in responsibilities.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
+    "must_have_skills": [
+      "SQS",
+      "SNS"
+    ],
+    "nice_to_have_skills": [
+      "Datadog"
+    ],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

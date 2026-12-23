@@ -5,11 +5,15 @@
   "source_url": "https://boards.greenhouse.io/robinhood/jobs/8356065?t=gh_src=&gh_jid=8356065",
   "collected_on": "2026-12-23",
   "split": "dev",
-  "labeled": false,
+  "labeled": true,
   "notes": "",
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "Python",
+      "R"
+    ],
     "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "min_experience": 3
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

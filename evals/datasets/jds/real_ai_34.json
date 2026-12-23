@@ -5,11 +5,34 @@
   "source_url": "https://job-boards.greenhouse.io/reddit/jobs/8104403",
   "collected_on": "2026-12-23",
   "split": "dev",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "9 must-haves, over the cap. Experience: 5+ for M.S., 4+ for Ph.D.; baseline 5.",
+  "label_source": "LLM-drafted, reviewed by hand",
+  "experience_paths": [
+    {
+      "years": 5,
+      "path": "M.S."
+    },
+    {
+      "years": 4,
+      "path": "Ph.D."
+    }
+  ],
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
-    "min_experience": null
+    "must_have_skills": [
+      "Spark",
+      "Hadoop",
+      "Hive",
+      "Python",
+      "R",
+      "scikit-learn",
+      "TensorFlow",
+      "PyTorch",
+      "SQL"
+    ],
+    "nice_to_have_skills": [
+      "BigQuery"
+    ],
+    "min_experience": 5
   }
 }

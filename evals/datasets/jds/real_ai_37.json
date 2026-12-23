@@ -5,11 +5,17 @@
   "source_url": "https://stripe.com/jobs/search?gh_jid=5416444",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "'3-10 years': lower bound 3.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "must_have_skills": [
+      "SQL"
+    ],
+    "nice_to_have_skills": [
+      "Spark",
+      "Python"
+    ],
+    "min_experience": 3
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

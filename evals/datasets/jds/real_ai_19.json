@@ -5,11 +5,25 @@
   "source_url": "https://instacart.careers/job/?gh_jid=8240305",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "'Five or more years': 5.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "must_have_skills": [
+      "Python",
+      "SQL",
+      "Google Cloud Platform",
+      "Amazon Web Services",
+      "Docker"
+    ],
+    "nice_to_have_skills": [
+      "Kubernetes",
+      "Airflow",
+      "Spark",
+      "C++",
+      "Java",
+      "Go"
+    ],
+    "min_experience": 5
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

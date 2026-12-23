@@ -5,11 +5,12 @@
   "source_url": "https://www.asana.com/jobs/apply/7895699?gh_jid=7895699",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "Scala, JavaScript, TypeScript appear only in responsibilities ('this includes writing Scala, Javascript, and Typescript'); the requirements name no technologies.",
   "expected": {
     "must_have_skills": [],
     "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "min_experience": 10
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

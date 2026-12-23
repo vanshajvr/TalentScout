@@ -5,11 +5,17 @@
   "source_url": "https://job-boards.greenhouse.io/twilio/jobs/8258597",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "'Vector stores' and 'embedding models' are categories.",
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "Python",
+      "AWS",
+      "GCP",
+      "Azure"
+    ],
     "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "min_experience": 10
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

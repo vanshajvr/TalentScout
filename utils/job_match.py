@@ -28,6 +28,8 @@ _ALIASES = {
     "postgres": "postgresql",
     "reactjs": "react",
     "amazonwebservices": "aws",
+    "googlecloudplatform": "gcp",
+    "googlecloud": "gcp",
 }
 
 

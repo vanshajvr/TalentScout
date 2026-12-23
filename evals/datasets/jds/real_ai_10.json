@@ -5,11 +5,16 @@
   "source_url": "https://www.coinbase.com/careers/positions/7891045?gh_jid=7891045",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "GNNs, computer vision, NLP/LLMs are techniques, not labeled.",
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "Python",
+      "TensorFlow",
+      "PyTorch"
+    ],
     "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "min_experience": 8
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

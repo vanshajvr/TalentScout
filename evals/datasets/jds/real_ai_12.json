@@ -5,11 +5,27 @@
   "source_url": "https://careers.datadoghq.com/detail/8365206/?gh_jid=8365206",
   "collected_on": "2026-12-23",
   "split": "dev",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "'Depth in at least one of' lists CUDA, RDMA, NCCL as examples: must. 'CUDA C' folded into CUDA. NCCL appears in both lists; kept as must. Triton is only in What You'll Do and Bonus: nice.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
+    "must_have_skills": [
+      "CUDA",
+      "RDMA",
+      "NCCL",
+      "C++",
+      "Rust",
+      "Python",
+      "Nsight"
+    ],
+    "nice_to_have_skills": [
+      "NVSHMEM",
+      "Triton",
+      "CUTLASS",
+      "Megatron-LM",
+      "TorchTitan",
+      "DeepSpeed"
+    ],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

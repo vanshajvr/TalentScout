@@ -5,11 +5,26 @@
   "source_url": "https://careers.airbnb.com/positions/7662244?gh_jid=7662244",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "'SQL and either Python or R': both alternatives labeled must. Experience: 5+ with BS/MS, 2+ with PhD; baseline path (5) used.",
+  "label_source": "LLM-drafted, reviewed by hand",
+  "experience_paths": [
+    {
+      "years": 5,
+      "path": "BS/masters degree"
+    },
+    {
+      "years": 2,
+      "path": "PhD"
+    }
+  ],
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "SQL",
+      "Python",
+      "R"
+    ],
     "nice_to_have_skills": [],
-    "min_experience": null
+    "min_experience": 5
   }
 }

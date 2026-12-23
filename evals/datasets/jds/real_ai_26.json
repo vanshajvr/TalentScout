@@ -5,11 +5,15 @@
   "source_url": "https://jobs.ashbyhq.com/openai/e90a44a7-fc2e-49bf-aec4-d43b9e3d8e92",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "'You might thrive in this role if you have' treated as requirements. CUPED is a statistical method.",
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "Python",
+      "Spark"
+    ],
     "nice_to_have_skills": [],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

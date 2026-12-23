@@ -5,11 +5,18 @@
   "source_url": "https://jobs.ashbyhq.com/linear/b4a7764e-c680-4bdf-9956-dc78f2ca94d5",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "The 'Our tech' section says candidates aren't expected to know it, so MobX, Temporal, Redis, GCP, Kubernetes etc. are not labeled.",
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "GraphQL",
+      "PostgreSQL"
+    ],
     "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "min_experience": 5
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

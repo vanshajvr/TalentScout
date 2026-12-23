@@ -5,11 +5,25 @@
   "source_url": "https://job-boards.greenhouse.io/twilio/jobs/8108771",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "The first 'Required' line ('Lead technical execution ... S3-based data lakes ...') is a responsibility, so S3 is not labeled (reviewer decision); OpenTelemetry and ClickHouse come from the telemetry requirement line. 9 must-haves, over the cap. 'Infrastructure-as-code tools' names none. ClickHouse also under Desired; kept as required.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
+    "must_have_skills": [
+      "Go",
+      "Python",
+      "Java",
+      "OpenTelemetry",
+      "ClickHouse",
+      "Prometheus",
+      "Kafka",
+      "AWS",
+      "Kubernetes"
+    ],
+    "nice_to_have_skills": [
+      "Grafana Mimir",
+      "Athena"
+    ],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

@@ -234,6 +234,7 @@ A real posting also records where it came from, and which split it belongs to:
   "collected_on": "2026-12-23",
   "split": "test",
   "labeled": true,
+  "label_source": "who labeled it, e.g. \"hand\" or \"LLM draft, human-reviewed\"",
   "notes": "Anything ambiguous, and how you decided it",
   "expected": { "must_have_skills": ["Python", "PyTorch"], "nice_to_have_skills": ["AWS"], "min_experience": 3 }
 }
@@ -261,29 +262,62 @@ rules (`prompts/jd_extraction_prompt.txt`). Otherwise the score measures how far
 you disagree with the prompt, not how well the model follows it.
 
 1. **Required vs optional.** Required: "must", "required", "you have", "strong
-   experience in", or listed under a requirements heading. Optional: "nice to
-   have", "bonus", "plus", "preferred", "familiarity with". If the posting doesn't
-   separate the two, everything goes under required.
-2. **Concrete technologies only.** Languages, frameworks, platforms, tools,
-   databases. Not soft skills, and not activities or fields: "machine learning",
-   "statistics", "data modeling", "LLMs" and "MLOps" are left out. "PyTorch",
-   "scikit-learn", "Hugging Face Transformers" and "MLflow" are kept.
-3. **Fold names the way the prompt does.** Use the canonical name when one fits
-   (FastAPI, Django, Flask → Python; Express, NestJS → Node.js; Next.js → React;
-   PostgreSQL, MySQL → SQL; EKS, EC2, Lambda → AWS). Anything else keeps its own
-   name (PyTorch, Spark, Airflow, dbt, Snowflake, Kafka, Terraform).
-4. **Label every requirement, not just the top 8.** The prompt asks for at most
+   experience in", or listed under a requirements heading ("What we look for",
+   "You might thrive if you have", and so on). Optional: "nice to have", "bonus",
+   "plus", "preferred", "familiarity with". **The wording wins over the heading**:
+   "familiarity with X" under a requirements heading is optional. If the posting
+   doesn't separate the two, everything goes under required.
+2. **Label only from requirement and preferred lists.** Technologies that appear
+   only in responsibilities, the team description or an "our stack" paragraph
+   aren't requirements, so they aren't labeled. If the model extracts them, the
+   harness reports them as `in_text_unlabeled`, which is the right category.
+3. **Concrete technologies only.** Languages, frameworks, platforms, tools,
+   databases, protocols (OAuth, gRPC, MCP). Not soft skills, and not techniques
+   or fields: "machine learning", "statistics", "RAG", "GNNs", "LLMs", "MLOps",
+   "ETL" and "NoSQL" are left out. "PyTorch", "scikit-learn", "Hugging Face" and
+   "MLflow" are kept.
+4. **Use the tool's real name.** Write what the posting names: MySQL,
+   PostgreSQL, Django, S3, not a broader category. The extraction prompt tells
+   the model to fold some names into a canonical one (MySQL → SQL, Django →
+   Python, S3 → AWS), so the JD scorer applies the same folds to both the labels
+   and the predictions before comparing (`canonical_jd_skill` in `metrics.py`).
+   The label stays accurate, and the model isn't marked wrong for following its
+   prompt. Two tools written together ("Hadoop/S3") are two labels.
+5. **Examples and alternatives count.** Technologies named as examples or
+   alternatives inside an item ("languages like Python or Kotlin", "e.g.
+   PyTorch, TensorFlow", "AWS, GCP, or Azure") are all labeled, in that item's
+   list, as separate entries. See the limitation below.
+6. **Label every requirement, not just the top 8.** The prompt asks for at most
    8, but labeling all of them lets the harness count what the cap cost
    (`over_cap`) instead of hiding it.
-5. **Don't infer.** Nothing from the job title, and nothing the posting doesn't
-   say ("Data Engineer" doesn't imply SQL).
-6. **"X or Y"** (e.g. "AWS or GCP"): label both, as optional unless the posting
-   requires one of them.
-7. **min_experience** is the lower bound of a stated range ("3-5 years" → 3), or
-   `null` if no number is given. "Senior" with no number is `null`.
-8. When a case is ambiguous, make a decision, apply the rules above, and write
-   it in `notes`. Don't leave a skill out because you're unsure: anything the
-   posting mentions that isn't labeled counts against the model if it extracts it.
+7. **Don't infer.** Nothing from the job title, and nothing the posting doesn't
+   say ("Data Engineer" doesn't imply SQL). A posting that names no technologies
+   gets empty lists. Those cases test whether the model invents requirements.
+8. **min_experience** is the lower bound of a stated range ("3-5 years" → 3), or
+   `null` if no number is given ("Senior", "extensive experience"). When the
+   number depends on the degree ("5+ with an M.S., 4+ with a Ph.D."), use the
+   first, baseline one, and record every path in `experience_paths`. When there are several numbers ("5+ years in software,
+   3+ in ML"), use the overall one.
+9. **A skill in both lists** (named as required and again as a bonus) is labeled
+   required only.
+10. When a case is ambiguous, make a decision, apply the rules above, and write
+    it in `notes` (start the note with `REVIEW:` if a second opinion would help).
+    Don't leave a skill out because you're unsure: anything the posting mentions
+    that isn't labeled counts against the model if it extracts it.
+
+**Known limitation: "either of these" requirements.** "Python or Kotlin" means
+a candidate needs one of them, but skills are stored as a flat list, so it's
+labeled, extracted and scored as two separate requirements. The extraction eval
+is unaffected, because the model is asked for the same flat list. The fit scorer
+(`utils/job_match.py`) is affected: it treats both as required, so a candidate
+with only Python loses credit for Kotlin. Fixing it means storing requirement
+groups ("any of") through extraction, the job editor and scoring.
+
+**Known limitation: experience that depends on the degree.** "3+ years, or 2+
+with a PhD" is two requirements, but a job stores one minimum. The label file
+records every path in `experience_paths`, and `min_experience` holds the first,
+baseline one, which is what the model is scored against. The fit scorer has the
+same limit: a PhD candidate with 2 years is scored as below the minimum.
 
 **Real resumes contain personal data.** Prefix their files with `private_` (for
 example `private_01.pdf` and `private_01.json`). `.gitignore` excludes

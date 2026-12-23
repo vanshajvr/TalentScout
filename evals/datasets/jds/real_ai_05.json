@@ -5,11 +5,26 @@
   "source_url": "https://www.asana.com/jobs/apply/8282814?gh_jid=8282814",
   "collected_on": "2026-12-23",
   "split": "dev",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "'dbt or equivalent' and 'e.g. Airflow' in a required item: required. 'Databricks experience preferred': optional. Claude and Genie ('curiosity about ... using tools like Claude and Genie'): optional, per reviewer.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "must_have_skills": [
+      "SQL",
+      "dbt",
+      "Airflow",
+      "Git"
+    ],
+    "nice_to_have_skills": [
+      "Databricks",
+      "Unity Catalog",
+      "Looker",
+      "Salesforce",
+      "Marketo",
+      "Gainsight",
+      "Claude",
+      "Genie"
+    ],
+    "min_experience": 4
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

@@ -5,11 +5,12 @@
   "source_url": "https://jobs.ashbyhq.com/ramp/d204e136-2749-42de-82b4-88a0dd352090",
   "collected_on": "2026-12-23",
   "split": "dev",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "Names no technologies ('web frameworks', 'cloud infrastructure' only). jsonformer is in the role description as a project the team made, not a requirement.",
   "expected": {
     "must_have_skills": [],
     "nice_to_have_skills": [],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

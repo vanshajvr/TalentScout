@@ -5,11 +5,15 @@
   "source_url": "https://careers.airbnb.com/positions/7955579?gh_jid=7955579",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "Quantization, RLHF, alignment etc. are techniques, not technologies.",
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "Python",
+      "PyTorch"
+    ],
     "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "min_experience": 10
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

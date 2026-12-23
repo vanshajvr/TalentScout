@@ -5,11 +5,21 @@
   "source_url": "https://boards.greenhouse.io/figma/jobs/5552530004?gh_jid=5552530004",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "C++ also appears in the familiarity item; kept as must.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "must_have_skills": [
+      "TypeScript",
+      "C++",
+      "React",
+      "Go",
+      "Rust",
+      "Python"
+    ],
+    "nice_to_have_skills": [
+      "WebAssembly"
+    ],
+    "min_experience": 4
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

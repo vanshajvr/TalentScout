@@ -5,11 +5,20 @@
   "source_url": "https://job-boards.greenhouse.io/gitlab/jobs/8988161002",
   "collected_on": "2026-12-23",
   "split": "dev",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "REVIEW: Python labeled must for the same reason as real_ai_17 ('a language beyond Python'). 'Helpful but not required' items: nice.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
+    "must_have_skills": [
+      "Python"
+    ],
+    "nice_to_have_skills": [
+      "LangGraph",
+      "LangChain",
+      "Go",
+      "Ruby",
+      "JavaScript"
+    ],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

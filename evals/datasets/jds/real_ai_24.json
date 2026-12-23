@@ -5,11 +5,31 @@
   "source_url": "https://jobs.ashbyhq.com/notion/73a71747-28d3-4dda-a718-77336056e687",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "10 must-haves, over the cap of 8. 'NoSQL' is a category, not labeled. Hive appears in both lists; kept as must.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "must_have_skills": [
+      "AWS",
+      "GCP",
+      "Azure",
+      "Snowflake",
+      "Redshift",
+      "Hive",
+      "SQL",
+      "Python",
+      "Java",
+      "Scala"
+    ],
+    "nice_to_have_skills": [
+      "Airflow",
+      "dbt",
+      "Spark",
+      "Parquet",
+      "ORC",
+      "Protobuf",
+      "Thrift"
+    ],
+    "min_experience": 5
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

@@ -5,11 +5,19 @@
   "source_url": "https://jobs.ashbyhq.com/cohere/443368a3-6276-4b90-9671-27fed40fd6d2",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "Bonus: CUDA GPU kernels.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
+    "must_have_skills": [
+      "Python",
+      "JAX",
+      "PyTorch",
+      "TensorFlow"
+    ],
+    "nice_to_have_skills": [
+      "CUDA"
+    ],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

@@ -5,11 +5,18 @@
   "source_url": "https://boards.greenhouse.io/robinhood/jobs/8244209?t=gh_src=&gh_jid=8244209",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "'Extensive experience' gives no number.",
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "Go",
+      "Python",
+      "Django",
+      "gRPC",
+      "Bazel"
+    ],
     "nice_to_have_skills": [],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

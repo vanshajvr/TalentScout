@@ -5,11 +5,15 @@
   "source_url": "https://jobs.ashbyhq.com/openai/1f9c3666-82c8-45a7-8d4b-633a265ce996",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
+  "labeled": true,
   "notes": "",
   "expected": {
-    "must_have_skills": [],
+    "must_have_skills": [
+      "SQL",
+      "Python"
+    ],
     "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "min_experience": 8
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

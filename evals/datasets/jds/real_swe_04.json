@@ -5,11 +5,12 @@
   "source_url": "https://databricks.com/company/careers/open-positions/job?gh_jid=7934466002",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "Names no technologies in requirements. Materialized Views, Delta Live Tables etc. are product names in the team description.",
   "expected": {
     "must_have_skills": [],
     "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "min_experience": 15
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

@@ -5,11 +5,12 @@
   "source_url": "https://www.pinterestcareers.com/jobs/?gh_jid=8386360",
   "collected_on": "2026-12-23",
   "split": "test",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "Names no technologies at all: a useful test of whether the model invents some. 'Significant experience' gives no number.",
   "expected": {
     "must_have_skills": [],
     "nice_to_have_skills": [],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

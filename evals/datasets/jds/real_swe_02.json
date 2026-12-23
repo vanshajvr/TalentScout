@@ -5,11 +5,12 @@
   "source_url": "https://www.brex.com/careers/8854221002?gh_jid=8854221002",
   "collected_on": "2026-12-23",
   "split": "dev",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "Names no technologies. Salesforce appears only as a team name.",
   "expected": {
     "must_have_skills": [],
     "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "min_experience": 8
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

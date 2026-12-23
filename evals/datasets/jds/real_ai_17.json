@@ -5,11 +5,20 @@
   "source_url": "https://job-boards.greenhouse.io/gitlab/jobs/8987961002",
   "collected_on": "2026-12-23",
   "split": "dev",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "REVIEW: Python is never stated as a requirement on its own, but 'familiarity with languages beyond Python' assumes it; labeled must. 'Familiarity' and 'Optional' items: nice. gRPC/GraphQL/REST/pytest appear only in responsibilities.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
+    "must_have_skills": [
+      "Python"
+    ],
+    "nice_to_have_skills": [
+      "Go",
+      "Ruby",
+      "JavaScript",
+      "LangGraph",
+      "LangChain"
+    ],
     "min_experience": null
-  }
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }

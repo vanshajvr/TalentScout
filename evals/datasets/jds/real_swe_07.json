@@ -5,11 +5,27 @@
   "source_url": "https://instacart.careers/job/?gh_jid=7778693",
   "collected_on": "2026-12-23",
   "split": "dev",
-  "labeled": false,
-  "notes": "",
+  "labeled": true,
+  "notes": "The 'Our stack includes' paragraph isn't a requirement, so Snowflake, Databricks, Confluent, Postgres and AWS are not labeled. SOX/CPRA/GDPR are compliance frameworks, not technologies.",
   "expected": {
-    "must_have_skills": [],
-    "nice_to_have_skills": [],
-    "min_experience": null
-  }
+    "must_have_skills": [
+      "Iceberg",
+      "Delta Lake",
+      "Hudi",
+      "Trino",
+      "Spark",
+      "ClickHouse",
+      "Kafka",
+      "Flink"
+    ],
+    "nice_to_have_skills": [
+      "SQL",
+      "Python",
+      "Scala",
+      "Airflow",
+      "dbt"
+    ],
+    "min_experience": 10
+  },
+  "label_source": "LLM-drafted, reviewed by hand"
 }
