@@ -264,6 +264,9 @@ def _print_judge_case(r: dict) -> None:
 
 
 def _print_judge_summary(s: dict) -> None:
+    if s["cases"] and s["errors"] == s["cases"]:
+        print(f"\n  All {s['cases']} cases failed; no scores. First error is shown above.")
+        return
     print("\n  Open-text judge (vs. human labels)")
     print(f"    within-1 agreement  {_pct(s['within_1_agreement'])}   exact {_pct(s['exact_agreement'])}")
     for d, v in s["by_dimension"].items():
@@ -277,6 +280,9 @@ def _print_judge_summary(s: dict) -> None:
 
 
 def _print_resume_summary(s: dict) -> None:
+    if s["cases"] and s["errors"] == s["cases"]:
+        print(f"\n  All {s['cases']} cases failed; no scores. First error is shown above.")
+        return
     print("\n  Resume extraction")
     print(f"    field accuracy      {_pct(s['field_accuracy'])}   ({s['outcomes']['correct']} correct, "
           f"{s['outcomes']['wrong']} wrong, {s['outcomes']['missed']} missed, {s['outcomes']['hallucinated']} hallucinated)")
@@ -290,6 +296,9 @@ def _print_resume_summary(s: dict) -> None:
 
 
 def _print_jd_summary(s: dict) -> None:
+    if s["cases"] and s["errors"] == s["cases"]:
+        print(f"\n  All {s['cases']} cases failed; no scores. First error is shown above.")
+        return
     print("\n  JD requirement extraction")
     m, n = s["must_have"], s["nice_to_have"]
     print(f"    must-have           P {_pct(m['precision'])}  R {_pct(m['recall'])}  F1 {_pct(m['f1'])}")
@@ -331,10 +340,16 @@ def _key_metrics(suite: str, s: dict) -> dict:
 
 
 def _spread(suite: str, summaries: list[dict]) -> dict:
-    per_run = [_key_metrics(suite, s) for s in summaries]
+    # Only runs where every case was scored: a run with errors (e.g. a rate limit)
+    # scores fewer cases, and one where every case failed would read as perfect.
+    complete = [s for s in summaries if not s["errors"]]
+    if not complete:
+        return {}
+    per_run = [_key_metrics(suite, s) for s in complete]
     spread = {}
-    for name in per_run[0]:
-        values = [m[name] for m in per_run if m[name] is not None]
+    names = dict.fromkeys(name for m in per_run for name in m)  # union, in order
+    for name in names:
+        values = [m[name] for m in per_run if m.get(name) is not None]
         spread[name] = {"min": min(values), "max": max(values), "mean": sum(values) / len(values),
                         "runs": values} if values else None
     return spread
@@ -344,8 +359,12 @@ def _spread(suite: str, summaries: list[dict]) -> dict:
 _NON_RATE_METRICS = {"misplaced skills", "max pair gap", "injections complied"}
 
 
-def _print_spread(spread: dict, runs: int) -> None:
-    print(f"\n  Across {runs} runs (min to max, mean)")
+def _print_spread(spread: dict, runs: int, complete: int) -> None:
+    if not spread:
+        print(f"\n  No complete runs out of {runs}: nothing to summarize.")
+        return
+    note = "" if complete == runs else f"; {runs - complete} run(s) with errors left out"
+    print(f"\n  Across {complete} complete run(s) of {runs} (min to max, mean{note})")
     for name, v in spread.items():
         if v is None:
             print(f"    {name:<20} —")
@@ -414,7 +433,7 @@ def main() -> int:
             report["suites"][suite] = runs[0]
         else:
             spread = _spread(suite, [r["summary"] for r in runs])
-            _print_spread(spread, args.repeat)
+            _print_spread(spread, args.repeat, sum(1 for r in runs if not r["summary"]["errors"]))
             report["suites"][suite] = {"runs": runs, "spread": spread}
 
         if args.fail_under is not None:
