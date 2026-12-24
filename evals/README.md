@@ -113,6 +113,47 @@ overlapping jobs, degree years that shouldn't count as experience, and missing
 fields that tempt a model to invent values. The next step is adding real,
 consented resumes, including messier PDF layouts such as multi-column resumes.
 
+### Results on real job descriptions
+
+December 2026, same model, 50 public postings collected on 2026-12-23 (see
+[Real job descriptions](#real-job-descriptions)). The labels were drafted by an
+LLM from the labeling guide below, then every one was checked against its
+posting by hand; the review changed 11 skill labels. The labels were committed
+before the first run. Each set ran 3 times:
+
+| set | metric | range over 3 runs (mean) |
+|---|---|---|
+| data/AI (40 postings) | must-have P / R | 79.3–81.2% / 94.2–96.4% |
+| | **must-have F1** | **86.5–88.2% (87.2%)** |
+| | nice-to-have F1 | 75.7–79.0% |
+| | hallucination rate | 1.6–2.3% (4 to 6 of about 250 predicted skills) |
+| | min-experience accuracy | 92.5–95.0% |
+| software engineering (10 postings) | must-have P / R | 80.0–86.8% / 86.5–89.2% |
+| | **must-have F1** | **83.1–88.0% (86.0%)** |
+| | hallucination rate | 0–1.9% |
+
+Real postings score about 10 points lower than the synthetic set, and the error
+breakdown shows why:
+
+- **Over-inclusion, not misses.** Recall stays near 95% on the data/AI set, but
+  precision is about 80%. Most extra skills (35 to 38 per run) do appear in the
+  posting, just not as requirements: tools named in the responsibilities, concepts
+  such as RBAC or Transformers, and categories such as "observability".
+- **Few real hallucinations.** About half of the skills found nowhere in the text
+  are generic phrases the prompt forbids ("ETL", "generative AI"). The rest are
+  tools inferred from a description: Git from "version control", Terraform from
+  "infrastructure-as-code".
+- **Required vs optional swaps** (10 to 13 per data/AI run) mostly fall on the
+  same lines that needed a decision during labeling, such as "familiarity with"
+  inside a requirements list.
+- **Scorer gaps.** "Apache Iceberg" and "Apache Spark" don't yet normalize to
+  "Iceberg" and "Spark", so a few correct answers count as one miss and one extra.
+  The figures above leave these as errors.
+
+Data/AI runs 1 and 2 ran on 2026-12-23; their report wasn't saved because of a
+summary bug fixed in the next commit, so their numbers come from the console log.
+Run 3 and the software runs are in `evals/results/20261225-*.json`.
+
 ### A hypothesis the eval rejected
 
 The resume prompt didn't tell the model today's date, so "Jan 2023 to Present"

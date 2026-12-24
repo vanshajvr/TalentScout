@@ -109,6 +109,11 @@ produced.
   97.1% F1 on required skills from job descriptions, and 97.4% of grader
   scores within one point of a human label
   ([details](evals/README.md#results)).
+- On 40 real data/AI job postings (labels drafted by an LLM and reviewed by
+  hand), required-skill F1 is 86.5–88.2% over 3 runs, with about 95% recall
+  and a hallucination rate of 1.6–2.3%. Most errors are extra skills that
+  appear in the posting but aren't requirements
+  ([details](evals/README.md#results-on-real-job-descriptions)).
 - Models can be compared side by side (`--model`, `--provider ollama`), and
   the harness can fail a CI run below a threshold (`--fail-under`).
 
@@ -317,9 +322,10 @@ and fails if the result doesn't match the models.
 
 ## Known Limitations and Next Steps
 
-- **Evaluation on real data.** The seed set is synthetic. The next step is
-  adding real, consented resumes and recruiter-labeled answers, which the
-  harness already supports.
+- **Evaluation on real data.** Job description extraction is now measured on
+  50 real postings. Resumes and grader answers are still synthetic; the next
+  step is adding real, consented resumes and recruiter-labeled answers, which
+  the harness already supports.
 - **Language bias in the grader.** The remaining gap is small but not zero,
   which is one reason grader scores can always be overridden.
 - **Resume storage.** Resumes are stored in Postgres, which keeps them safe
