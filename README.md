@@ -109,9 +109,10 @@ produced.
   97.1% F1 on required skills from job descriptions, and 97.4% of grader
   scores within one point of a human label
   ([details](evals/README.md#results)).
-- On 40 real data/AI job postings (labels drafted by an LLM and reviewed by
-  hand), required-skill F1 is 86.5–88.2% over 3 runs, with about 95% recall
-  and a hallucination rate of 1.6–2.3%. Most errors are extra skills that
+- On 50 real job postings (labels drafted by an LLM and reviewed by hand),
+  required-skill F1 over 3 runs is 86.5–88.2% on the 40 data/AI postings,
+  with about 95% recall and a hallucination rate of 1.6–2.3%, and 83.1–88.0%
+  on the 10 software engineering postings. Most errors are extra skills that
   appear in the posting but aren't requirements
   ([details](evals/README.md#results-on-real-job-descriptions)).
 - Models can be compared side by side (`--model`, `--provider ollama`), and
