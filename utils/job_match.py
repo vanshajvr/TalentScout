@@ -35,8 +35,12 @@ _ALIASES = {
 
 def normalize_skill(skill: str) -> str:
     """'Node.js' -> 'nodejs', 'React.js' -> 'react', 'C++' -> 'c++'. Keeps + and # so
-    C, C++ and C# stay distinct."""
+    C, C++ and C# stay distinct. A leading "Apache" is dropped, so "Apache Spark",
+    "Apache Kafka" and "Apache Iceberg" match "Spark", "Kafka" and "Iceberg"; plain
+    "Apache" (the web server) stays as it is."""
     key = re.sub(r"[^a-z0-9+#]", "", skill.lower())
+    if key.startswith("apache") and len(key) > len("apache"):
+        key = key[len("apache"):]
     return _ALIASES.get(key, key)
 
 

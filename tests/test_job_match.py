@@ -13,6 +13,13 @@ def test_normalize_skill_aliases_and_punctuation():
     assert normalize_skill("Google Cloud Platform") == normalize_skill("Google Cloud") == normalize_skill("GCP")
 
 
+def test_normalize_skill_drops_apache_prefix():
+    assert normalize_skill("Apache Spark") == normalize_skill("Spark") == "spark"
+    assert normalize_skill("Apache Iceberg") == normalize_skill("iceberg")
+    assert normalize_skill("apache-kafka") == normalize_skill("Kafka")
+    assert normalize_skill("Apache") == "apache"
+
+
 def test_normalize_skill_keeps_c_variants_distinct():
     assert len({normalize_skill("C"), normalize_skill("C++"), normalize_skill("C#")}) == 3
 

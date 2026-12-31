@@ -125,11 +125,11 @@ before the first run. Each set ran 3 times:
 |---|---|---|
 | data/AI (40 postings) | must-have P / R | 79.3–81.2% / 94.2–96.4% |
 | | **must-have F1** | **86.5–88.2% (87.2%)** |
-| | nice-to-have F1 | 75.7–79.0% |
+| | nice-to-have F1 | 76.9–79.0% |
 | | hallucination rate | 1.6–2.3% (4 to 6 of about 250 predicted skills) |
 | | min-experience accuracy | 92.5–95.0% |
-| software engineering (10 postings) | must-have P / R | 80.0–86.8% / 86.5–89.2% |
-| | **must-have F1** | **83.1–88.0% (86.0%)** |
+| software engineering (10 postings) | must-have P / R | 82.5–89.5% / 89.2–91.9% |
+| | **must-have F1** | **85.7–90.7% (88.6%)** |
 | | hallucination rate | 0–1.9% |
 
 Real postings score about 10 points lower than the synthetic set, and the error
@@ -146,12 +146,17 @@ breakdown shows why:
 - **Required vs optional swaps** (10 to 13 per data/AI run) mostly fall on the
   same lines that needed a decision during labeling, such as "familiarity with"
   inside a requirements list.
-- **Scorer gaps.** "Apache Iceberg" and "Apache Spark" don't yet normalize to
-  "Iceberg" and "Spark", so a few correct answers count as one miss and one extra.
-  The figures above leave these as errors.
+- **A scorer gap, now fixed.** The first scoring didn't match "Apache Iceberg" to
+  "Iceberg" or "Apache Spark" to "Spark", so a few correct answers counted as one
+  miss plus one extra. `normalize_skill` now drops a leading "Apache", and the
+  saved predictions were re-scored without new model calls. That raised the
+  software set from 83.1–88.0% to the figures above; data/AI required skills were
+  unaffected.
 
 Data/AI runs 1 and 2 ran on 2026-12-23; their report wasn't saved because of a
-summary bug fixed in the next commit, so their numbers come from the console log.
+summary bug fixed in the next commit, so their numbers come from the console log
+and couldn't be re-scored. The fix only touches one optional skill in those runs
+("Apache Spark" in `real_ai_11`), so their nice-to-have F1 is slightly understated.
 Run 3 and the software runs are in `evals/results/20261225-*.json`.
 
 ### A hypothesis the eval rejected
